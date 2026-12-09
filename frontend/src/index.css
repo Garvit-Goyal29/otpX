@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    background-color: #0b0b0c;
+    color: #e5e5e7;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-heading,
+  .font-editorial {
+    font-family: "Tomorrow", "DM Sans", sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-y: scroll;
+}
