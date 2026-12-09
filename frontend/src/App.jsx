@@ -10,6 +10,7 @@ const DocsPage = lazy(() => import("./pages/DocsPage"));
 const TermsPage = lazy(() => import("./pages/TermsPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
+const VersionsPage = lazy(() => import("./pages/VersionsPage"));
 const AuthComingSoonPage = lazy(() => import("./pages/AuthComingSoonPage"));
 const Footer = lazy(() => import("./components/Footer"));
 
@@ -67,6 +68,7 @@ export default function App() {
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/versions" element={<VersionsPage />} />
               <Route
                 path="/login"
                 element={<AuthComingSoonPage mode="login" />}

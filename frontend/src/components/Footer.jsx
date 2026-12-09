@@ -29,7 +29,7 @@ const FOOTER_COLUMNS = [
     title: "About Me",
     links: [
       { label: "About otpX", to: "/about" },
-      { label: "v2 Roadmap", to: "/about#roadmap" },
+      { label: "Versions & Roadmap", to: "/versions" },
     ],
   },
   {

@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: "/register", label: "API Key" },
   { to: "/playground", label: "Playground" },
   { to: "/docs", label: "Docs" },
+  { to: "/versions", label: "Versions" },
   { to: "/terms", label: "Terms" },
   { to: "/privacy", label: "Privacy" },
 ];
