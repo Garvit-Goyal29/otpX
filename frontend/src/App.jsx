@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import Navbar from "./components/Navbar";
+import { API_BASE_URL } from "./config/api";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
@@ -11,7 +12,9 @@ const TermsPage = lazy(() => import("./pages/TermsPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const VersionsPage = lazy(() => import("./pages/VersionsPage"));
-const AuthComingSoonPage = lazy(() => import("./pages/AuthComingSoonPage"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const SignupPage = lazy(() => import("./pages/SignupPage"));
 const Footer = lazy(() => import("./components/Footer"));
 
 function PageLoader() {
@@ -27,7 +30,49 @@ function PageLoader() {
 
 export default function App() {
   const [generatedKey, setGeneratedKey] = useState("");
+  const [authUser, setAuthUser] = useState(() => {
+    try {
+      const raw =
+        window.localStorage.getItem("otpx_user") ||
+        window.sessionStorage.getItem("otpx_user");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
   const location = useLocation();
+  const isAuthPage =
+    location.pathname === "/login" || location.pathname === "/signup";
+
+  useEffect(() => {
+    const token =
+      window.localStorage.getItem("otpx_token") ||
+      window.sessionStorage.getItem("otpx_token");
+    if (!token) return;
+
+    fetch(`${API_BASE_URL}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        if (res.status === 401 || res.status === 404) {
+          handleLogout();
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.success && data.user) {
+          setAuthUser(data.user);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  function handleLogout() {
+    window.localStorage.removeItem("otpx_token");
+    window.localStorage.removeItem("otpx_user");
+    window.sessionStorage.removeItem("otpx_token");
+    window.sessionStorage.removeItem("otpx_user");
+    setAuthUser(null);
+  }
 
   function handleRouteScroll() {
     if (location.hash) {
@@ -46,9 +91,13 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar />
+      <Navbar authUser={authUser} onLogout={handleLogout} />
 
-      <main className="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-5xl flex-col px-4 pb-10">
+      <main
+        className={`mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 ${
+          isAuthPage ? "" : "pb-10"
+        }`}
+      >
         <Suspense fallback={<PageLoader />}>
           <AnimatePresence mode="wait" onExitComplete={handleRouteScroll}>
             <Routes location={location} key={location.pathname}>
@@ -70,12 +119,26 @@ export default function App() {
               <Route path="/about" element={<AboutPage />} />
               <Route path="/versions" element={<VersionsPage />} />
               <Route
+                path="/dashboard"
+                element={
+                  authUser ? (
+                    <DashboardPage
+                      authUser={authUser}
+                      onSelectKey={setGeneratedKey}
+                      onAuthExpired={handleLogout}
+                    />
+                  ) : (
+                    <Navigate to="/login" replace />
+                  )
+                }
+              />
+              <Route
                 path="/login"
-                element={<AuthComingSoonPage mode="login" />}
+                element={<LoginPage onAuthSuccess={setAuthUser} />}
               />
               <Route
                 path="/signup"
-                element={<AuthComingSoonPage mode="signup" />}
+                element={<SignupPage onAuthSuccess={setAuthUser} />}
               />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
@@ -83,9 +146,11 @@ export default function App() {
         </Suspense>
       </main>
 
-      <Suspense fallback={null}>
-        <Footer />
-      </Suspense>
+      {!isAuthPage && (
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
+      )}
     </div>
   );
 }

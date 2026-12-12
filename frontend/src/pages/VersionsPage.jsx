@@ -6,32 +6,46 @@ const VERSIONS = [
   {
     version: "V1",
     title: "Core OTP Infrastructure",
-    subtitle: "Initial product foundation",
+    subtitle: "Initial public release — guest BYOS setup",
     badgeText: null,
     isActiveFocus: false,
     items: [
       "OTP generation and verification",
-      "Email delivery",
-      "OTP expiration",
-      "Basic API key authentication",
-      "REST APIs",
+      "Email delivery via Bring Your Own SMTP",
+      "5-minute OTP expiration (MongoDB TTL)",
+      "Direct 1-key-per-email guest registration",
+      "Stateless REST APIs (/send & /verify)",
     ],
   },
   {
     version: "V2",
     title: "Security & Developer Management",
-    subtitle: null,
-    badgeText: "Current focus",
+    subtitle: "JWT accounts, multi-key console & security hardening",
+    badgeText: "Live now",
     isActiveFocus: true,
     items: [
-      "Login and signup",
-      "Developer dashboard",
-      "Multiple API key management",
-      "OTP and API key security",
-      "API key revocation and rotation",
-      "Rate limiting",
-      "API usage tracking",
+      "Login and signup (JWT authentication)",
+      "Developer dashboard & guest SMTP reclaim",
+      "Multiple SMTP senders & multiple API keys per sender",
+      "AES-256-GCM SMTP encryption & SHA-256 hashed keys/OTPs",
+      "API key rotation and revocation",
+      "IP rate limiting across auth, registration, send & verify",
+      "Live API usage tracking (sent & verified counts)",
       "Developer-specific data isolation",
+    ],
+  },
+  {
+    version: "V3",
+    title: "Official SDK & Self-Verified Auth",
+    subtitle: "Planned next release",
+    badgeText: "Next focus",
+    isActiveFocus: false,
+    items: [
+      "Official otpX SDK for Node.js & JS backends",
+      "otpX signup email verification built directly on our own SDK",
+      "Dedicated SDK quickstarts & documentation in Docs",
+      "Custom HTML email templates & sender branding",
+      "Webhook & delivery status events",
     ],
   },
 ];
@@ -47,8 +61,8 @@ export default function VersionsPage() {
           otpX Version Roadmap
         </h1>
         <p className="max-w-xl text-[13px] leading-relaxed text-zinc-400">
-          Track what is live in otpX today and what is actively being built for
-          the next release.
+          Track what shipped in V1 and V2, and what is planned next for the V3
+          SDK release.
         </p>
       </div>
 
@@ -58,7 +72,7 @@ export default function VersionsPage() {
             <div
               key={release.version}
               className={`flex items-start gap-4 ${
-                idx === 0 ? "pb-6" : "pt-6"
+                idx === 0 ? "pb-6" : idx === VERSIONS.length - 1 ? "pt-6" : "py-6"
               }`}
             >
               <div
@@ -78,8 +92,18 @@ export default function VersionsPage() {
                       {release.title}
                     </h2>
                     {release.badgeText && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[10.5px] text-emerald-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] ${
+                          release.isActiveFocus
+                            ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-400"
+                            : "border-zinc-700 bg-zinc-900 text-zinc-300"
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            release.isActiveFocus ? "bg-emerald-400" : "bg-zinc-400"
+                          }`}
+                        />
                         <span>{release.badgeText}</span>
                       </span>
                     )}
@@ -114,10 +138,10 @@ export default function VersionsPage() {
 
       <div className="flex flex-wrap items-center gap-2.5">
         <Link
-          to="/register"
+          to="/signup"
           className="inline-flex items-center gap-1.5 rounded bg-gradient-to-b from-stone-100 to-stone-300 px-3 py-1.5 text-xs font-medium text-zinc-950 transition-opacity hover:opacity-90"
         >
-          <span>Get API Key</span>
+          <span>Open Developer Dashboard</span>
           <ArrowRightIcon className="h-3.5 w-3.5" />
         </Link>
         <Link

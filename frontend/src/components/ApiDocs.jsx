@@ -46,8 +46,8 @@ const ENDPOINTS = [
     method: "POST",
     path: "/api/registration",
     desc: "Verifies SMTP login live via Nodemailer and returns your unique API key.",
-    req: '{\n  "smtpProvider": "gmail",\n  "devEmail": "app@gmail.com",\n  "appPass": "xxxx xxxx xxxx xxxx"\n}',
-    res: '{\n  "success": true,\n  "message": "SMTP registered successfully",\n  "developerId": "674f...",\n  "apiKey": "optx_..."\n}',
+    req: '{\n  "smtpProvider": "gmail",\n  "smtpEmail": "app@gmail.com",\n  "appPass": "xxxx xxxx xxxx xxxx"\n}',
+    res: '{\n  "success": true,\n  "message": "SMTP registered successfully",\n  "senderId": "674f...",\n  "apiKey": "optx_..."\n}',
   },
   {
     method: "POST",
@@ -70,8 +70,8 @@ const STATUS_CODES = [
   { code: "400", meaning: "Missing fields, unsupported provider, SMTP check failed, wrong OTP, or expired OTP." },
   { code: "401", meaning: "Invalid or inactive apiKey." },
   { code: "404", meaning: "OTP requestId not found (already verified or purged by 5m TTL)." },
-  { code: "409", meaning: "devEmail is already registered in v1." },
-  { code: "429", meaning: "Too many failed attempts (5+ wrong OTP tries). Request a new OTP." },
+  { code: "409", meaning: "smtpEmail is already registered under a guest key or another account." },
+  { code: "429", meaning: "Too many failed OTP tries (5+) or IP rate limit reached (10/min on /send, 20/15m on /verify)." },
   { code: "502", meaning: "SMTP server rejected or timed out while sending OTP email." },
 ];
 
@@ -152,7 +152,7 @@ app.post("/auth/verify-otp", async (req, res) => {
     curl: `# 1. Register SMTP
 curl -X POST ${API_BASE_URL}/api/registration \\
   -H "Content-Type: application/json" \\
-  -d '{"smtpProvider":"gmail","devEmail":"app@gmail.com","appPass":"xxxx"}'
+  -d '{"smtpProvider":"gmail","smtpEmail":"app@gmail.com","appPass":"xxxx"}'
 
 # 2. Send OTP
 curl -X POST ${API_BASE_URL}/api/send \\
@@ -257,15 +257,17 @@ curl -X POST ${API_BASE_URL}/api/verify \\
               1. Register SMTP & Save Your API Key
             </h3>
             <p className="text-[12.5px] leading-relaxed text-zinc-400">
-              Open the Register page or send a request to{" "}
+              Open the Register page (guest mode: 1 key per email), sign in to
+              your Dashboard (multi-key management, rotation &amp; usage tracking),
+              or send a request to{" "}
               <code className="text-zinc-200">POST /api/registration</code> with
               your provider (<code className="text-zinc-300">gmail</code>,{" "}
               <code className="text-zinc-300">outlook</code>,{" "}
               <code className="text-zinc-300">brevo</code>,{" "}
               <code className="text-zinc-300">yahoo</code>, or{" "}
               <code className="text-zinc-300">zoho</code>), email, and App
-              Password. otpX verifies the SMTP login live and issues one{" "}
-              <code className="text-zinc-200">optx_...</code> key per email.
+              Password. otpX verifies the SMTP login live and issues an{" "}
+              <code className="text-zinc-200">optx_...</code> key.
               Store it in your backend <code className="text-zinc-200">.env</code>{" "}
               file as <code className="text-zinc-200">OTPX_API_KEY</code>.
             </p>

@@ -52,7 +52,7 @@ const PROVIDERS = [
 
 export default function RegistrationCard({ onRegistered }) {
   const [smtpProvider, setSmtpProvider] = useState("gmail");
-  const [devEmail, setDevEmail] = useState("");
+  const [smtpEmail, setSmtpEmail] = useState("");
   const [appPass, setAppPass] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -60,15 +60,17 @@ export default function RegistrationCard({ onRegistered }) {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [alreadyRegisteredGuest, setAlreadyRegisteredGuest] = useState(false);
   const [result, setResult] = useState(null);
   const [copied, setCopied] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    setAlreadyRegisteredGuest(false);
 
-    if (!devEmail.trim() || !appPass.trim()) {
-      setError("Developer email and SMTP app password are required.");
+    if (!smtpEmail.trim() || !appPass.trim()) {
+      setError("SMTP email and SMTP app password are required.");
       return;
     }
     if (!acceptedTerms) {
@@ -83,7 +85,7 @@ export default function RegistrationCard({ onRegistered }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           smtpProvider,
-          devEmail: devEmail.trim(),
+          smtpEmail: smtpEmail.trim(),
           appPass,
         }),
       });
@@ -91,6 +93,7 @@ export default function RegistrationCard({ onRegistered }) {
       const data = await res.json();
 
       if (!res.ok || !data.success || !data.apiKey) {
+        if (res.status === 409) setAlreadyRegisteredGuest(true);
         setError(data.message || "Registration failed. Check your SMTP details.");
         return;
       }
@@ -113,7 +116,7 @@ export default function RegistrationCard({ onRegistered }) {
 
   function handleReset() {
     setResult(null);
-    setDevEmail("");
+    setSmtpEmail("");
     setAppPass("");
     setError("");
   }
@@ -137,13 +140,14 @@ export default function RegistrationCard({ onRegistered }) {
 
         <p className="mt-2 text-xs text-zinc-400">
           Copy your API key now and store it in your backend environment variables.
-          In v1, keys are issued once per email and cannot be viewed again.
+          Keys are shown once at creation—log into the Dashboard anytime if you need
+          multiple keys, rotation, or recovery.
         </p>
 
         <div className="mt-3 rounded border border-zinc-800 bg-[#0b0b0c] p-2.5">
           <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-500">
             <span>API Key</span>
-            <span>ID: {result.developerId}</span>
+            <span>ID: {result.senderId}</span>
           </div>
           <div className="flex items-center justify-between gap-2">
             <code className="overflow-x-auto font-mono text-xs text-stone-200">
@@ -230,17 +234,17 @@ export default function RegistrationCard({ onRegistered }) {
 
         <div>
           <label
-            htmlFor="devEmail"
+            htmlFor="smtpEmail"
             className="mb-1 block text-[11px] font-medium text-zinc-400"
           >
-            Developer Email
+            SMTP Email
           </label>
           <input
-            id="devEmail"
+            id="smtpEmail"
             type="email"
             required
-            value={devEmail}
-            onChange={(e) => setDevEmail(e.target.value)}
+            value={smtpEmail}
+            onChange={(e) => setSmtpEmail(e.target.value)}
             placeholder="you@gmail.com"
             className="w-full rounded border border-zinc-800 bg-[#0b0b0c] px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-600 outline-none transition-colors focus:border-zinc-500"
           />
@@ -322,7 +326,26 @@ export default function RegistrationCard({ onRegistered }) {
         {error && (
           <div className="flex items-start gap-2 rounded border border-red-900/60 bg-red-950/30 px-2.5 py-2 text-[11px] text-red-300">
             <ExclamationCircleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>{error}</span>
+            <div className="flex flex-col gap-1">
+              <span>{error}</span>
+              {alreadyRegisteredGuest && (
+                <div className="flex items-center gap-2 pt-0.5">
+                  <Link
+                    to="/login"
+                    className="font-medium text-emerald-400 underline underline-offset-2 hover:text-emerald-300"
+                  >
+                    Log in to claim in Dashboard &rarr;
+                  </Link>
+                  <span className="text-zinc-600">/</span>
+                  <Link
+                    to="/signup"
+                    className="text-zinc-200 underline underline-offset-2 hover:text-emerald-400"
+                  >
+                    Sign up
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
         )}
 

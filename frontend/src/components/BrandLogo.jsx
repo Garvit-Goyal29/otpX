@@ -45,7 +45,7 @@ export default function BrandLogo({ showVersion = false }) {
 
       {showVersion && (
         <span className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
-          v1
+          v2
         </span>
       )}
     </span>

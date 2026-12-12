@@ -77,7 +77,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="border-t border-zinc-800/80 bg-[#080809]">
+    <footer className="relative z-10 border-t border-zinc-800/80 bg-[#080809]">
       <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-3">
         {/* Top section: Brand + Link columns */}
         <div className="flex flex-col gap-8 md:flex-row md:justify-between">

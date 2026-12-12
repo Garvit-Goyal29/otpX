@@ -1,121 +1,93 @@
-import crypto from "crypto";
-import Developer from "../model/devSchema.js";
+import SmtpSender from "../model/smtpSenderSchema.js";
+import ApiKey, { generateApiKey, maskApiKey } from "../model/apiKeySchema.js";
 import createTransporter from "../service/mailService.js";
-const smtpProvidersHost = {
-    gmail: {
-        host: "smtp.gmail.com",
-        port: 587,
-        secure: false
-    },
-    outlook: {
-        host: "smtp-mail.outlook.com",
-        port: 587,
-        secure: false
-    },
-    yahoo: {
-        host: "smtp.mail.yahoo.com",
-        port: 465,
-        secure: true
-    },
-    zoho: {
-        host: "smtp.zoho.com",
-        port: 465,
-        secure: true
-    },
-    brevo: {
-        host: "smtp-relay.brevo.com",
-        port: 587,
-        secure: false
-    }
-};
-
-function generateApiKey() {
-    return "optx_" + crypto.randomBytes(32).toString("hex");
-}
+import { encrypt, hashText } from "../service/encryption.js";
+import { getSmtpConfig } from "../service/smtpConfig.js";
 
 async function registration(req, res) {
-    try {
-        const { smtpProvider, devEmail, appPass } = req.body || {};
-        const user = await Developer.findOne({ devEmail: devEmail })
-        if (user !== null) {
-            return res.json({
-                message: "user already exist"
-            })
-        }
-        if (!smtpProvider || !devEmail || !appPass) {
-            return res.status(400).json({
-                success: false,
-                message: "smtpProvider, devEmail, and appPass are required"
-            });
-        }
-        let smtpHost, port;
-        switch (smtpProvider) {
-            case "gmail":
-                smtpHost = smtpProvidersHost.gmail.host
-                port = smtpProvidersHost.gmail.port
-                break;
-            case "outlook":
-                smtpHost = smtpProvidersHost.outlook.host
-                port = smtpProvidersHost.outlook.port
-                break;
-            case "yahoo":
-                smtpHost = smtpProvidersHost.yahoo.host
-                port = smtpProvidersHost.yahoo.port
-                break;
-            case "zoho":
-                smtpHost = smtpProvidersHost.zoho.host
-                port = smtpProvidersHost.zoho.port
-                break;
-            case "brevo":
-                smtpHost = smtpProvidersHost.brevo.host
-                port = smtpProvidersHost.brevo.port
-                break;
-            default:
-                return res.status(400).json({
-                    success: false,
-                    message: "Unsupported SMTP provider"
-                });
-        }
+  try {
+    const { smtpProvider, smtpEmail, appPass } = req.body || {};
+    const normalizedEmail =
+      typeof smtpEmail === "string" ? smtpEmail.trim().toLowerCase() : "";
 
-        const transporter = createTransporter(smtpProvidersHost[smtpProvider], devEmail, appPass);
-        try {
-            await transporter.verify();
-        } catch (smtpErr) {
-            console.error("SMTP verification failed:", smtpErr.message);
-            return res.status(400).json({
-                success: false,
-                message: "SMTP verification failed. Check your email or app password."
-            });
-        }
-
-        const apiKey = generateApiKey();
-        const developer = await Developer.create({
-            smtpProvider,
-            smtpHost,
-            port,
-            devEmail,
-            appPass,
-            apiKey
-        });
-        return res.status(201).json({
-            success: true,
-            message: "SMTP registered successfully",
-            developerId: developer._id,
-            apiKey
-        });
-
-    } catch (err) {
-        console.error("Registration error:", err);
-        if (err.code === 11000) {
-            return res.status(409).json({
-                success: false,
-                message: "Email already registered"
-            });
-        }
-        return res.status(500).json({
-            success: false,
-            message: "Registration failed"
-        });
+    if (!smtpProvider || !normalizedEmail || !appPass) {
+      return res.status(400).json({
+        success: false,
+        message: "smtpProvider, smtpEmail, and appPass are required",
+      });
     }
+
+    const existing = await SmtpSender.findOne({ smtpEmail: normalizedEmail });
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        message: existing.userId
+          ? "This SMTP email is already registered under an otpX account. Log in to manage it."
+          : "A guest API key already exists for this email. Log in or sign up to reclaim and manage keys in the Dashboard.",
+      });
+    }
+
+    const config = getSmtpConfig(smtpProvider);
+    if (!config) {
+      return res.status(400).json({
+        success: false,
+        message: "Unsupported SMTP provider",
+      });
+    }
+
+    const transporter = createTransporter(
+      { host: config.host, port: Number(config.port), secure: config.secure },
+      normalizedEmail,
+      appPass
+    );
+    try {
+      await transporter.verify();
+    } catch (smtpErr) {
+      console.error("SMTP verification failed:", smtpErr.message);
+      return res.status(400).json({
+        success: false,
+        message: "SMTP verification failed. Check your email or app password.",
+      });
+    }
+
+    const sender = await SmtpSender.create({
+      userId: null,
+      smtpProvider,
+      smtpHost: config.host,
+      port: config.port,
+      smtpEmail: normalizedEmail,
+      appPass: encrypt(appPass),
+    });
+
+    const apiKey = generateApiKey();
+    await ApiKey.create({
+      userId: null,
+      senderId: sender._id,
+      name: "Guest Key",
+      key: hashText(apiKey),
+      keyPreview: maskApiKey(apiKey),
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "SMTP registered successfully",
+      senderId: sender._id,
+      apiKey,
+    });
+  } catch (err) {
+    console.error("Registration error:", err);
+    if (err.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message:
+          "A guest API key already exists for this email. Log in to manage keys in the Dashboard.",
+      });
+    }
+    return res.status(500).json({
+      success: false,
+      message: "Registration failed",
+    });
+  }
 }
+
 export default registration;

@@ -17,8 +17,8 @@ const PIPELINE_DETAILS = [
     path: "/api/registration",
     icon: KeyIcon,
     note: "Verifies SMTP login live via Nodemailer before saving developer and issuing apiKey.",
-    request: `{\n  "smtpProvider": "gmail",\n  "devEmail": "app@gmail.com",\n  "appPass": "xxxx xxxx xxxx xxxx"\n}`,
-    response: `{\n  "success": true,\n  "message": "SMTP registered successfully",\n  "developerId": "674f...",\n  "apiKey": "optx_9f2a...48c1"\n}`,
+    request: `{\n  "smtpProvider": "gmail",\n  "smtpEmail": "app@gmail.com",\n  "appPass": "xxxx xxxx xxxx xxxx"\n}`,
+    response: `{\n  "success": true,\n  "message": "SMTP registered successfully",\n  "senderId": "674f...",\n  "apiKey": "optx_9f2a...48c1"\n}`,
     facts: ["One key per email (v1)", "Supports 587 / 465", "409 if email exists"],
   },
   {

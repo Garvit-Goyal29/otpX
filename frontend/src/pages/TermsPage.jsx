@@ -52,12 +52,14 @@ export default function TermsPage() {
 
         <div className="border-t border-zinc-800/80 pt-4">
           <h2 className="text-sm font-medium text-zinc-100">
-            3. v1 Beta Availability
+            3. Service Availability &amp; Rate Limits
           </h2>
           <p className="mt-1.5">
-            otpX v1 is provided &ldquo;as is&rdquo; without uptime guarantees.
-            Features such as account login, multi-key management, and rate
-            limiting will be introduced in future updates.
+            otpX is provided &ldquo;as is&rdquo; without uptime guarantees. To
+            protect developer SMTP accounts and prevent abuse, requests are
+            rate-limited across authentication, registration,{" "}
+            <code className="text-zinc-300">/api/send</code>, and{" "}
+            <code className="text-zinc-300">/api/verify</code> endpoints.
           </p>
         </div>
       </div>

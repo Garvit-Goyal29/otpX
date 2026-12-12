@@ -4,11 +4,14 @@ import 'dotenv/config'
 import apiKeyVerify from './middleware/apiKeyVerify.js'
 import otp from './route/otp.js'
 import stmp from './route/stmp.js'
+import auth from './route/auth.js'
+import dashboard from './route/dashboard.js'
 import connectDB from './db.js'
 
 const app = express();
 const port = process.env.PORT || 5000;
 
+app.set("trust proxy", 1);
 app.use(cors());
 app.use(express.json());
 
@@ -28,8 +31,17 @@ app.use('/api', async (req, res, next) => {
     }
 })
 
+app.use('/api', auth)
+app.use('/api', dashboard)
 app.use('/api', stmp)
 app.use('/api', apiKeyVerify, otp)
+
+app.use('/api', (req, res) => {
+    res.status(404).json({
+        success: false,
+        message: `API route not found: ${req.method} ${req.originalUrl}`
+    });
+});
 
 if (!process.env.VERCEL) {
     connectDB()
