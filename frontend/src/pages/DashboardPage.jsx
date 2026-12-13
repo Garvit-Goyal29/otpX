@@ -935,25 +935,33 @@ export default function DashboardPage({ authUser, onSelectKey, onAuthExpired }) 
             </Link>
           </div>
 
-          <div className="flex flex-1 flex-col gap-2 rounded-lg border border-zinc-800 bg-[#111113] p-5">
+          <div className="flex flex-1 flex-col gap-2.5 rounded-lg border border-emerald-400/25 bg-[#111113] p-5">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">
-                Upcoming (v3 / v4)
+              <span className="font-mono text-[10.5px] uppercase tracking-wider text-emerald-400">
+                Live in v3 &middot; Official SDK
               </span>
-              <KeyIcon className="h-4 w-4 text-zinc-500" />
+              <KeyIcon className="h-4 w-4 text-emerald-400/80" />
             </div>
             <h2 className="font-heading text-sm font-medium text-stone-100">
-              Unified Key System for SDK & New APIs
+              npm install otpx-sdk
             </h2>
             <p className="text-[12px] leading-relaxed text-zinc-400">
-              Your Dashboard API keys will power the upcoming official otpX SDK (v3) and future
-              developer APIs (v4)—no separate registration needed.
+              Drop any Dashboard key above directly into{" "}
+              <code className="text-zinc-300">otpx-sdk</code> (Node.js &gt;= 22) — the exact same SDK
+              used to verify otpX signup accounts:
             </p>
+            <pre className="overflow-x-auto rounded border border-zinc-800 bg-[#0b0b0c] p-3 font-mono text-[11px] leading-relaxed text-zinc-300">
+{`import OtpX from "otpx-sdk";
+
+const otpx = new OtpX(process.env.OTPX_API_KEY);
+const { requestId } = await otpx.send("user@example.com");
+const res = await otpx.verify(requestId, "123456");`}
+            </pre>
             <Link
-              to="/versions"
-              className="mt-1 w-fit text-xs text-zinc-300 underline underline-offset-2 hover:text-emerald-400"
+              to="/sdk"
+              className="mt-1 w-fit text-xs text-emerald-400 underline underline-offset-2"
             >
-              View Version Roadmap &rarr;
+              Open SDK Page &rarr;
             </Link>
           </div>
         </div>

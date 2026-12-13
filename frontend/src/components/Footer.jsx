@@ -20,6 +20,7 @@ const FOOTER_COLUMNS = [
   {
     title: "Developers",
     links: [
+      { label: "SDK", to: "/sdk" },
       { label: "API Docs", to: "/docs" },
       { label: "SMTP Registration", to: "/register" },
       { label: "Send & Verify Flow", to: "/playground" },

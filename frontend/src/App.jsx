@@ -3,11 +3,13 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import Navbar from "./components/Navbar";
 import { API_BASE_URL } from "./config/api";
+import { clearAuthSession, getAuthToken, getStoredUser } from "./utils/auth";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
 const PlaygroundPage = lazy(() => import("./pages/PlaygroundPage"));
 const DocsPage = lazy(() => import("./pages/DocsPage"));
+const SdkPage = lazy(() => import("./pages/SdkPage"));
 const TermsPage = lazy(() => import("./pages/TermsPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
@@ -30,24 +32,13 @@ function PageLoader() {
 
 export default function App() {
   const [generatedKey, setGeneratedKey] = useState("");
-  const [authUser, setAuthUser] = useState(() => {
-    try {
-      const raw =
-        window.localStorage.getItem("otpx_user") ||
-        window.sessionStorage.getItem("otpx_user");
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [authUser, setAuthUser] = useState(() => getStoredUser());
   const location = useLocation();
   const isAuthPage =
     location.pathname === "/login" || location.pathname === "/signup";
 
   useEffect(() => {
-    const token =
-      window.localStorage.getItem("otpx_token") ||
-      window.sessionStorage.getItem("otpx_token");
+    const token = getAuthToken();
     if (!token) return;
 
     fetch(`${API_BASE_URL}/api/auth/me`, {
@@ -67,10 +58,7 @@ export default function App() {
   }, []);
 
   function handleLogout() {
-    window.localStorage.removeItem("otpx_token");
-    window.localStorage.removeItem("otpx_user");
-    window.sessionStorage.removeItem("otpx_token");
-    window.sessionStorage.removeItem("otpx_user");
+    clearAuthSession();
     setAuthUser(null);
   }
 
@@ -113,6 +101,10 @@ export default function App() {
               <Route
                 path="/docs"
                 element={<DocsPage apiKey={generatedKey} />}
+              />
+              <Route
+                path="/sdk"
+                element={<SdkPage apiKey={generatedKey} />}
               />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />

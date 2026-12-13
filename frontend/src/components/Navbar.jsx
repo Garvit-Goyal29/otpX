@@ -5,11 +5,10 @@ import BrandLogo from "./BrandLogo";
 const BASE_NAV_ITEMS = [
   { to: "/", label: "Home" },
   { to: "/register", label: "API Key" },
+  { to: "/sdk", label: "SDK" },
   { to: "/playground", label: "Playground" },
   { to: "/docs", label: "Docs" },
   { to: "/versions", label: "Versions" },
-  { to: "/terms", label: "Terms" },
-  { to: "/privacy", label: "Privacy" },
 ];
 
 export default function Navbar({ authUser, onLogout }) {

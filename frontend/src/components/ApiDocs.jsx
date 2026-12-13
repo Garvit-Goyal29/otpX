@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ClipboardDocumentIcon,
@@ -36,6 +37,7 @@ const OUTLINE = [
   { id: "step-register", label: "1. Register SMTP" },
   { id: "step-send", label: "2. Send OTP" },
   { id: "step-verify", label: "3. Verify & Auth" },
+  { id: "official-sdk", label: "Official SDK (v3)" },
   { id: "code-examples", label: "Code Examples" },
   { id: "reference", label: "API Reference" },
   { id: "status-codes", label: "Status Codes" },
@@ -76,7 +78,7 @@ const STATUS_CODES = [
 ];
 
 export default function ApiDocs({ apiKey, standalone = false }) {
-  const [tab, setTab] = useState("node");
+  const [tab, setTab] = useState("sdk");
   const [codeTheme, setCodeTheme] = useState("dark");
   const [copied, setCopied] = useState(false);
   const [activeSection, setActiveSection] = useState("getting-started");
@@ -102,6 +104,17 @@ export default function ApiDocs({ apiKey, standalone = false }) {
   const themeStyle = CODE_THEMES[codeTheme];
 
   const snippets = {
+    sdk: `// Install: npm install otpx-sdk (Node.js >= 22)
+import OtpX from "otpx-sdk";
+
+const otpx = new OtpX(process.env.OTPX_API_KEY || "${keyPlaceholder}");
+
+// 1. Send a 6-digit OTP email
+const { requestId, expiresIn } = await otpx.send("user@example.com");
+
+// 2. Verify the code submitted by the user
+const result = await otpx.verify(requestId, "123456");
+// -> { success: true, message: "OTP verified successfully", userEmail: "user@example.com" }`,
     node: `// 1. Send OTP from your backend
 const sendRes = await fetch("${API_BASE_URL}/api/send", {
   method: "POST",
@@ -186,12 +199,22 @@ curl -X POST ${API_BASE_URL}/api/verify \\
           Documentation
         </span>
         <h1 className="font-heading text-3xl font-semibold text-stone-100 sm:text-4xl">
-          How to Use otpX
+          How to Use otpX in 2 Ways
         </h1>
         <p className="max-w-2xl text-[13.5px] leading-relaxed text-zinc-400">
-          otpX is a stateless REST microservice for 6-digit email OTP
-          verification. Connect your SMTP credentials once, call two endpoints
-          from your backend, and keep full control over your own JWTs,
+          otpX is a stateless OTP microservice for 6-digit email verification.
+          Connect your SMTP credentials once and integrate in two ways &mdash;
+          using the official{" "}
+          <Link
+            to="/sdk"
+            className="text-emerald-400 underline underline-offset-2 hover:text-emerald-300"
+          >
+            otpx-sdk
+          </Link>{" "}
+          in Node.js or calling two REST API endpoints (
+          <code className="text-zinc-300">/api/send</code> &amp;{" "}
+          <code className="text-zinc-300">/api/verify</code>) directly from any
+          backend &mdash; while keeping full control over your own JWTs,
           sessions, and user database.
         </p>
       </header>
@@ -319,6 +342,64 @@ curl -X POST ${API_BASE_URL}/api/verify \\
           </div>
         </article>
 
+        {/* Official SDK (v3) */}
+        <div
+          id="official-sdk"
+          className="flex scroll-mt-16 flex-col gap-4 border-t border-zinc-800/80 pt-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-2">
+                <h2 className="font-heading text-lg font-medium text-stone-100">
+                  Official Node.js SDK
+                </h2>
+                <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 font-mono text-[10px] text-emerald-400">
+                  otpx-sdk · v3
+                </span>
+              </div>
+              <p className="text-[12.5px] leading-relaxed text-zinc-400">
+                Use the official{" "}
+                <code className="rounded bg-zinc-900 px-1 py-0.5 text-emerald-300">
+                  otpx-sdk
+                </code>{" "}
+                package instead of writing raw fetch boilerplate (Node.js{" "}
+                <code className="text-zinc-300">&gt;= 22</code>). otpX&apos;s own
+                signup verification is powered directly by this SDK.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3 rounded-lg border border-zinc-800 bg-[#111113] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3 font-mono text-[11.5px]">
+              <span className="text-zinc-300">
+                <span className="select-none text-emerald-400">$ </span>
+                npm install otpx-sdk
+              </span>
+              <span className="text-[10.5px] text-zinc-500">
+                ESM &middot; TypeScript types included
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-2 text-[12px] text-zinc-400">
+              <div>
+                <code className="font-mono text-stone-200">new OtpX(apiKey)</code>{" "}
+                &mdash; Creates an authenticated SDK client from your{" "}
+                <code className="text-zinc-300">optx_...</code> key.
+              </div>
+              <div>
+                <code className="font-mono text-stone-200">otpx.send(email)</code>{" "}
+                &mdash; Dispatches a 6-digit OTP and returns{" "}
+                <code className="text-zinc-300">{`{ success, message, requestId, expiresIn }`}</code>.
+              </div>
+              <div>
+                <code className="font-mono text-stone-200">otpx.verify(requestId, otp)</code>{" "}
+                &mdash; Verifies the code and returns{" "}
+                <code className="text-zinc-300">{`{ success, message, userEmail }`}</code>.
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Code Examples: Heading (left) | Theme (middle) | Language (right) */}
         <div
           id="code-examples"
@@ -353,7 +434,8 @@ curl -X POST ${API_BASE_URL}/api/verify \\
 
             <div className="flex items-center gap-1 rounded border border-zinc-800 bg-[#111113] p-0.5">
               {[
-                { id: "node", label: "Node.js" },
+                { id: "sdk", label: "otpx-sdk" },
+                { id: "node", label: "Fetch" },
                 { id: "express", label: "Express + JWT" },
                 { id: "curl", label: "cURL" },
               ].map((item) => (

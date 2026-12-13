@@ -21,8 +21,8 @@ const VERSIONS = [
     version: "V2",
     title: "Security & Developer Management",
     subtitle: "JWT accounts, multi-key console & security hardening",
-    badgeText: "Live now",
-    isActiveFocus: true,
+    badgeText: null,
+    isActiveFocus: false,
     items: [
       "Login and signup (JWT authentication)",
       "Developer dashboard & guest SMTP reclaim",
@@ -37,15 +37,25 @@ const VERSIONS = [
   {
     version: "V3",
     title: "Official SDK & Self-Verified Auth",
+    subtitle: "Published otpx-sdk on npm & dogfooded email verification",
+    badgeText: "Live now",
+    isActiveFocus: true,
+    items: [
+      "Official otpx-sdk for Node.js (>= 22) published on npm",
+      "otpX developer signup email verification built directly on otpx-sdk",
+      "SDK quickstart, TypeScript types & examples in Docs and Dashboard",
+    ],
+  },
+  {
+    version: "V4",
+    title: "Templates, Webhooks & Multi-Runtime",
     subtitle: "Planned next release",
     badgeText: "Next focus",
     isActiveFocus: false,
     items: [
-      "Official otpX SDK for Node.js & JS backends",
-      "otpX signup email verification built directly on our own SDK",
-      "Dedicated SDK quickstarts & documentation in Docs",
       "Custom HTML email templates & sender branding",
       "Webhook & delivery status events",
+      "OAuth social sign-in & additional language SDKs",
     ],
   },
 ];

@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
-    // Ready for v2 email OTP verification via the v3 SDK
+    // Verified via otpx-sdk during V3 signup
     isVerified: {
       type: Boolean,
       default: false,
